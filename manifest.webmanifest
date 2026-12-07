@@ -1,0 +1,14 @@
+{
+  "name": "GSP Consultora Integral · Mi Estudio Digital",
+  "short_name": "GSP Digital",
+  "description": "Soluciones digitales GSP para estudios jurídicos. Demostración con expedientes ficticios.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f8",
+  "theme_color": "#10283f",
+  "lang": "es-AR",
+  "icons": [
+    {"src": "./gsp-logo.png", "sizes": "1254x1254", "type": "image/png", "purpose": "any"}
+  ]
+}
