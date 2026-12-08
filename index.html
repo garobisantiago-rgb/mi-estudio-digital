@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10283f">
-<meta name="description" content="GSP Consultora Integral · Soluciones digitales para estudios jurídicos. Conocé Mi Estudio Digital: página web, gestión de expedientes y portal de clientes en una demo interactiva.">
+<meta name="description" content="Demo de Mi Estudio Digital, de GSP Consultora Integral: la web de un estudio jurídico con portal de clientes y app de gestión para abogados. Datos ficticios.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="GSP Consultora Integral | Soluciones Digitales para Abogados">
-<meta property="og:description" content="Conocé Mi Estudio Digital: página web, panel de gestión de expedientes y portal de clientes. Una propuesta tecnológica de GSP.">
+<meta property="og:title" content="Demo de Mi Estudio Digital · GSP Consultora Integral">
+<meta property="og:description" content="Probá cómo sería la web de tu estudio, con portal de clientes y app de gestión para abogados.">
 <meta property="og:url" content="https://miestudiodigital.gspconsultoraintegral.com.ar/">
 <meta property="og:image" content="https://miestudiodigital.gspconsultoraintegral.com.ar/gsp-logo.png">
-<meta property="og:image:width" content="1254">
-<meta property="og:image:height" content="1254">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <link rel="canonical" href="https://miestudiodigital.gspconsultoraintegral.com.ar/">
 <script>
@@ -20,25 +20,40 @@ if (location.hostname === 'mi-estudio-digital.melodictruffle.chatgpt.site') {
 </script>
 <link rel="icon" type="image/png" href="./gsp-logo.png">
 <link rel="manifest" href="./manifest.webmanifest">
-<title>GSP Consultora Integral | Soluciones digitales para abogados</title>
+<title>Demo de Mi Estudio Digital · GSP Consultora Integral</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="client-access.css">
-<link rel="stylesheet" href="marketing-extras.css">
-<link rel="stylesheet" href="mev-view.css">
-<link rel="stylesheet" href="experience-switcher.css">
-<link rel="stylesheet" href="compact-layout.css">
-<link rel="stylesheet" href="upload-demo.css">
-<link rel="stylesheet" href="gsp-brand.css">
-<script type="module" src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="client-access.css?v=26">
+<link rel="stylesheet" href="marketing-extras.css?v=26">
+<link rel="stylesheet" href="mev-view.css?v=26">
+<link rel="stylesheet" href="experience-switcher.css?v=26">
+<link rel="stylesheet" href="compact-layout.css?v=26">
+<link rel="stylesheet" href="upload-demo.css?v=26">
+<link rel="stylesheet" href="gsp-brand.css?v=26">
+<link rel="stylesheet" href="connected-demo.css?v=26">
+<script type="module" src="app.js?v=26"></script>
 </head>
 <body>
-<header class="top"><div class="wrap top-inner"><a class="brand gsp-brand" href="#inicio" aria-label="GSP Consultora Integral · Soluciones Digitales"><img class="gsp-logo" src="./gsp-logo.png" alt="Logotipo de GSP Consultora Integral"><span class="gsp-brand-text"><strong>GSP Consultora Integral</strong><small>Soluciones Digitales</small></span></a><nav class="top-nav" aria-label="Navegación principal"><a href="#web-muestra">Web de muestra</a><a href="#experiencias">Cómo funciona</a><a href="#funciones">Funciones</a><a href="#prueba">Prueba de 15 días</a><a href="#portal">Portal de clientes</a><a href="#contacto">Contacto</a></nav><a class="button dark small" href="#panel">Abrir app de gestión <span aria-hidden="true">↗</span></a></div></header>
+<div id="demo-bar" class="demo-bar" role="region" aria-label="Demostración de Mi Estudio Digital"></div>
 <main id="app"></main>
-<footer><div class="wrap foot"><a class="brand gsp-brand" href="#inicio"><img class="gsp-logo" src="./gsp-logo.png" alt=""><span class="gsp-brand-text"><strong>GSP Consultora Integral</strong><small>Soluciones Digitales</small></span></a><span class="gsp-footer-note">Área jurídica e institucional: Dr. Facundo Garobi · Área tecnológica: Santiago Garobi.<small>Mi Estudio Digital es una demostración con expedientes ficticios.</small></span><a href="#contacto">Consultar opciones ↗</a></div></footer>
+<div id="assistant" class="assistant" hidden></div>
 <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
 <div id="notice" role="status"></div>
+<!--
+  ===================== CHAT CON INTELIGENCIA ARTIFICIAL (opcional) =====================
+  Pegá ENTRE las dos etiquetas <template> de abajo el código que te da el servicio de chat con IA
+  (Chatbase, Tidio, Botpress u otro). No hace falta cambiar nada más.
+  · Con código: en la web del estudio responde la IA, y en el portal se suma, abajo a la izquierda,
+    el asistente que conoce el expediente del cliente.
+  · Sin código (como está ahora): funciona el asistente con respuestas preparadas.
+-->
+<template id="ia-chat">
+<!-- Elfsight AI Chatbot | Untitled AI Chatbot -->
+<script src="https://elfsightcdn.com/platform.js" async></script>
+<div class="elfsight-app-e8c41ff9-f213-4604-b5ed-584338618d85" data-elfsight-app-lazy></div>
+</template>
+<!-- ===================== FIN DEL CHAT CON IA ===================== -->
 <noscript>Para explorar esta demostración es necesario activar JavaScript.</noscript>
 </body>
 </html>

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'mi-estudio-digital-demo-v17';
-const FILES = ['./','./index.html','./style.css','./client-access.css','./marketing-extras.css','./mev-view.css','./experience-switcher.css','./compact-layout.css','./upload-demo.css','./gsp-brand.css','./app.js','./data.js','./demo-files.js','./gsp-logo.png','./sample-office.webp','./manifest.webmanifest'];
+const CACHE_NAME = 'mi-estudio-digital-demo-v26';
+const FILES = ['./','./index.html','./style.css','./client-access.css','./marketing-extras.css','./mev-view.css','./experience-switcher.css','./compact-layout.css','./upload-demo.css','./gsp-brand.css','./app.js','./assistant.js','./connected-demo.css','./data.js','./demo-files.js','./gsp-logo.png','./sample-office.webp','./manifest.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(FILES)));
   self.skipWaiting();
