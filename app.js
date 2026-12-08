@@ -1,5 +1,6 @@
 import { areas, statuses, priorities, initialState, readState, today, demoLawyer } from './data.js';
 import { answer as assistantAnswer, greeting as assistantGreeting, suggestions as assistantSuggestions } from './assistant.js';
+import { afterRender } from './motion.js';
 import { storeAttachments, removeAttachment, clearAttachments, deliverAttachment, acceptedFile, canPreview, fileSize } from './demo-files.js';
 
 // Demo comercial exclusivamente local. No usar como autenticación o gestor real.
@@ -528,6 +529,7 @@ function render() {
   if(guideStep>=0)app.insertAdjacentHTML('beforeend',tourDock());
   if(publicAnchors.includes(page))requestAnimationFrame(()=>document.getElementById(page)?.scrollIntoView({block:'start'}));
   renderAssistant();
+  afterRender({page,id,signedIn:lawyerSignedIn});
 }
 function showDialog(title,html) {
   dialog.innerHTML=`<div class="dialog-head"><h2 id="dialog-title">${title}</h2>${button('×','close','','outline')}</div>${html}`;
