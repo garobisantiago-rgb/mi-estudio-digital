@@ -1,53 +1,67 @@
-/* Animaciones de la demo (v27). Las clases las agrega motion.js al cambiar de pantalla. */
+/* Animaciones de la demo (v28). Las clases las agrega motion.js al llegar a una pantalla.
+   Duraciones y curvas según emil-design-eng: interfaz en 200-300 ms con salida firme;
+   la portada y el momento de «Cómo trabajamos» pueden durar más porque se ven una vez. */
+:root{
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-in-out:cubic-bezier(.77,0,.175,1);
+}
 
-/* Entrada de cada pantalla */
-.enter{animation:md-fade .45s ease both}
-.enter-item{animation:md-rise .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--enter-delay,0ms)}
-.enter .progress i{animation:md-fill 1.1s cubic-bezier(.2,.7,.2,1) .35s both}
+/* Llegada a una pantalla */
+.enter{animation:md-fade .2s var(--ease-out) both}
+.enter-item{animation:md-rise .28s var(--ease-out) both;animation-delay:var(--enter-delay,0ms)}
+.enter .progress i{animation:md-fill .7s var(--ease-out) .15s both}
 
-/* Portada de la web del estudio */
+/* Portada de la web del estudio: entra una sola vez */
 .studio-site.enter{animation:none}
-.studio-site.enter .sample-hero-copy>div>*{animation:md-rise .7s cubic-bezier(.2,.7,.2,1) both}
-.studio-site.enter .sample-hero-copy>div>:nth-child(2){animation-delay:.1s}
-.studio-site.enter .sample-hero-copy>div>:nth-child(3){animation-delay:.2s}
-.studio-site.enter .sample-hero-copy>div>:nth-child(4){animation-delay:.3s}
+.studio-site.enter .sample-hero-copy>div>*{animation:md-rise-lg .6s var(--ease-out) both}
+.studio-site.enter .sample-hero-copy>div>:nth-child(2){animation-delay:.07s}
+.studio-site.enter .sample-hero-copy>div>:nth-child(3){animation-delay:.14s}
 .sample-hero{overflow:hidden}
-.studio-site.enter .sample-hero>img{animation:md-zoom 1.8s cubic-bezier(.2,.7,.2,1) both}
+.studio-site.enter .sample-hero>img{animation:md-zoom 1.4s var(--ease-out) both}
 
-/* Bloques que aparecen al bajar */
-.reveal{opacity:0;transform:translateY(22px)}
-.reveal.in{opacity:1;transform:none}
+/* El momento de la web: «Cómo trabajamos». Una línea une los tres pasos y los números se encienden
+   en orden. El estado final es el normal: sin animación (o con «reducir movimiento») se ve igual. */
+.studio-steps{position:relative}
+.studio-steps:before{content:"";position:absolute;z-index:1;height:2px;background:#b8893f;top:calc(1.25rem + 1rem - 1px);left:2.25rem;right:calc((100% - 2rem)/3 - 2.25rem);transform-origin:left center}
+.studio-steps li{position:relative}
+.studio-steps li:before{position:relative;z-index:2;background:#ead5a9;color:var(--sample-navy);box-shadow:0 0 0 4px #fff}
+.studio-steps.will-draw:not(.is-drawn):before{transform:scaleX(0)}
+.studio-steps.will-draw:not(.is-drawn) li:before{background:var(--sample-navy);color:#efd9ae}
+.studio-steps.will-draw:before{transition:transform 1.1s var(--ease-in-out)}
+.studio-steps.will-draw li:before{transition:background-color .3s var(--ease-out),color .3s var(--ease-out)}
+.studio-steps.will-draw li:nth-child(2):before{transition-delay:.5s}
+.studio-steps.will-draw li:nth-child(3):before{transition-delay:1s}
+@media(max-width:720px){.studio-steps:before{display:none}}
 
-/* Movimiento al pasar el mouse (usa «translate» para no chocar con las animaciones de entrada) */
-.sample-practice>article,.studio-team>article,.studio-steps>li,.metric,.sample-cta{transition:translate .25s ease,box-shadow .25s ease,background .2s ease}
-.reveal.in{transition:opacity .7s ease var(--reveal-delay,0ms),transform .7s cubic-bezier(.2,.7,.2,1) var(--reveal-delay,0ms),translate .25s ease,box-shadow .25s ease}
-@media(hover:hover){
-  .sample-practice>article:hover,.studio-team>article:hover{translate:0 -5px;box-shadow:0 18px 40px #0a131d1f}
-  .studio-steps>li:hover{translate:0 -3px}
-  .studio-avatar{transition:scale .25s ease}
-  .studio-team>article:hover .studio-avatar{scale:1.06}
-  .sample-cta:hover{translate:0 -2px;box-shadow:0 10px 24px #0a131d33}
-  .metric:hover{translate:0 -3px;box-shadow:0 14px 30px #0d263a1c}
+/* Respuesta al puntero: solo en lo que se puede tocar, y solo con mouse */
+.button,.sample-cta,.studio-portal-link,.demo-link{transition:transform .16s var(--ease-out),background-color .2s ease,box-shadow .2s ease,color .2s ease}
+.button:active,.sample-cta:active,.studio-portal-link:active,.demo-link:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){
+  .sample-cta:hover{transform:translateY(-1px);box-shadow:0 8px 20px #0a131d2e}
+  .sample-cta:active{transform:scale(.97)}
 }
 
 /* Ventanas y avisos */
-dialog[open]{animation:md-pop .28s cubic-bezier(.2,.7,.2,1)}
-dialog[open]::backdrop{animation:md-fade .28s ease}
-#notice:not(:empty){animation:md-rise .3s ease}
+dialog[open]{animation:md-pop .22s var(--ease-out)}
+dialog[open]::backdrop{animation:md-fade .2s ease}
+#notice:not(:empty){animation:md-rise .25s var(--ease-out)}
 
-/* «Recorrido guiado» llama la atención unas veces al abrir la demo */
-.demo-bar [data-action="tour-start"]:not(.md-seen){animation:md-pulse 2.2s ease-out 1.2s 3}
+/* «Recorrido guiado» llama la atención dos veces al abrir la demo */
+.demo-bar [data-action="tour-start"]{animation:md-pulse 2s var(--ease-out) 1.2s 2}
 
 @keyframes md-fade{from{opacity:0}to{opacity:1}}
-@keyframes md-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes md-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes md-rise-lg{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes md-fill{from{width:0}}
-@keyframes md-zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
-@keyframes md-pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
-@keyframes md-pulse{0%{box-shadow:0 0 0 0 #dfbf8299}70%{box-shadow:0 0 0 12px #dfbf8200}100%{box-shadow:0 0 0 0 #dfbf8200}}
+@keyframes md-zoom{from{transform:scale(1.04)}to{transform:scale(1)}}
+@keyframes md-pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes md-pulse{0%{box-shadow:0 0 0 0 #dfbf8299}70%{box-shadow:0 0 0 10px #dfbf8200}100%{box-shadow:0 0 0 0 #dfbf8200}}
 
-/* Quien tenga activado «reducir movimiento» en su equipo ve todo sin animaciones */
+/* «Reducir movimiento»: quedan solo fundidos breves, sin desplazamientos */
 @media(prefers-reduced-motion:reduce){
-  .enter,.enter-item,.enter .progress i,.studio-site.enter .sample-hero-copy>div>*,.studio-site.enter .sample-hero>img,dialog[open],dialog[open]::backdrop,#notice:not(:empty),.demo-bar [data-action]{animation:none!important}
-  .reveal{opacity:1;transform:none}
-  *{transition-duration:.01ms!important}
+  .enter-item,.studio-site.enter .sample-hero-copy>div>*,dialog[open],#notice:not(:empty){animation-name:md-fade}
+  .studio-site.enter .sample-hero>img,.enter .progress i,.demo-bar [data-action="tour-start"]{animation:none}
+  .studio-steps.will-draw:not(.is-drawn):before{transform:none}
+  .studio-steps.will-draw:not(.is-drawn) li:before{background:#ead5a9;color:var(--sample-navy)}
+  .button:active,.sample-cta:active,.studio-portal-link:active,.demo-link:active{transform:none}
 }

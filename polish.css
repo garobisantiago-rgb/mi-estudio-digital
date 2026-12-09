@@ -1,0 +1,76 @@
+/* Pulido de diseño (v28), según la revisión con impeccable y taste-skill. Se carga al final. */
+
+/* Superficies del navegador con los colores del estudio */
+::selection{background:#ead5a9;color:#10202f}
+:focus-visible{outline:2px solid #b8893f;outline-offset:3px}
+input,textarea,select{caret-color:#a17b48;accent-color:#1a7f80}
+html{scrollbar-color:#b9c4cf transparent}
+
+/* Textos: sin palabras sueltas en la última línea y títulos equilibrados */
+p,li,dd{text-wrap:pretty}
+h1,h2,h3{text-wrap:balance}
+
+/* Contraste del texto que acompaña los títulos de sección (antes no llegaba a 4,5:1) */
+.sample-intro p,.studio-site .sample-intro p{color:#4a5a6b}
+
+/* Áreas de práctica: de seis tarjetas iguales a una lista a dos columnas con filetes finos */
+.studio-site .sample-practice{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(2rem,5vw,4.5rem)}
+.studio-site .sample-practice article{background:none;border:0;border-top:1px solid var(--sample-rule);padding:1.35rem 0 1.5rem;display:grid;grid-template-columns:minmax(0,13.5rem) minmax(0,1fr);gap:.35rem 1.5rem;align-items:baseline}
+.studio-site .sample-practice article:nth-last-child(-n+2){border-bottom:1px solid var(--sample-rule)}
+.studio-site .sample-practice h3{font-size:1.7rem;margin:0}
+.studio-site .sample-practice p{margin:0}
+@media(max-width:980px){.studio-site .sample-practice article{grid-template-columns:1fr}}
+@media(max-width:720px){
+  .studio-site .sample-practice{grid-template-columns:1fr}
+  .studio-site .sample-practice article:nth-last-child(2){border-bottom:0}
+}
+
+/* Menú del estudio: sin subrayado fijo; la línea se dibuja al pasar el mouse */
+.studio-head nav a:not(.studio-portal-link){text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;padding-bottom:3px;transition:background-size .25s var(--ease-out,ease)}
+.studio-head nav a:not(.studio-portal-link):hover,.studio-head nav a:not(.studio-portal-link):focus-visible{background-size:100% 1px}
+.studio-head .sample-brand{order:0}
+.studio-head nav{order:1;margin-left:auto}
+.studio-head .studio-portal-link{order:2;font-weight:700}
+
+/* Celular: marca y portal en una línea; las secciones en una fila que se desliza */
+@media(max-width:720px){
+  .studio-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.8rem 1rem}
+  .studio-head .studio-portal-link{grid-column:2;grid-row:1;font-size:.85rem;font-weight:700;padding:.55rem .75rem;white-space:nowrap}
+  .studio-head .sample-brand{grid-column:1;grid-row:1;min-width:0}
+  .studio-head .sample-brand span:last-child{font-size:1.2rem;line-height:1.1}
+  .studio-head nav{grid-column:1/-1;grid-row:2;min-width:0;max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:1.25rem;mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:2rem}
+  .studio-head nav::-webkit-scrollbar{display:none}
+  .studio-head nav a{white-space:nowrap;flex:none;padding-block:.55rem}
+}
+
+/* Barra de demo en el celular: se nota que sigue y se desliza con el dedo */
+@media(max-width:720px){
+  .demo-bar-links{mask-image:linear-gradient(90deg,#000 78%,transparent);padding-right:2.5rem;scroll-snap-type:x proximity;scrollbar-width:none}
+  .demo-bar-links::-webkit-scrollbar{display:none}
+  .demo-bar-links>*{scroll-snap-align:start;flex:none}
+}
+
+/* Íconos dibujados (icons.js) */
+.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+.side-icon{display:inline-grid;place-items:center}
+.side-icon .ic{width:19px;height:19px}
+.side-bottom a .ic{width:15px;height:15px;margin-right:.35em}
+.metric small .ic{width:13px;height:13px;vertical-align:-2px;margin-right:2px}
+.doc-symbol .ic{width:21px;height:21px}
+.entry-dot .ic{width:15px;height:15px}
+.tip-icon .ic{width:18px;height:18px}
+.search-wrap span{display:inline-grid;place-items:center}
+.search-wrap span .ic{width:18px;height:18px}
+.empty-state span .ic{width:28px;height:28px}
+.upload-target-icon .ic{width:22px;height:22px}
+.button .ic{width:15px;height:15px}
+.demo-link .ic{width:11px;height:11px;vertical-align:-1px}
+.doc-visibility .ic,.client-card small .ic{width:13px;height:13px;vertical-align:-2px}
+.portal-help .ic,.lawyer-login .ic{width:15px;height:15px;color:#1a8f87;margin-right:.3em}
+.mev-act-open .ic{width:13px;height:13px;vertical-align:-2px}
+.portal-tip span .ic{width:13px;height:13px;vertical-align:-2px}
+
+/* Selección actual sin raya lateral: tinte de fondo y borde completo */
+.side-link.active{box-shadow:none;background:#ffffff1f}
+.side-link.active .side-icon{color:var(--gold)}
+.client-case.selected{box-shadow:none;border-color:#1b998c}

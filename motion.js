@@ -1,27 +1,18 @@
-// Animaciones de la demo (v27). Se ejecuta después de cada render() de app.js.
-// Solo anima cuando cambia de pantalla: si la misma pantalla se vuelve a dibujar
-// (por ejemplo, al guardar algo), no repite las animaciones.
-// Respeta la opción del sistema «reducir movimiento».
+// Animaciones de la demo (v28). Se ejecuta después de cada render() de app.js.
+// Criterio (skills impeccable, taste-skill y emil-design-eng):
+// - una entrada al llegar a una pantalla, nunca al volver a dibujar la misma;
+// - nada aparece por hacer scroll, salvo el único momento de la web («Cómo trabajamos»);
+// - en la app, que se usa muchas veces por día, movimientos cortos y los números cuentan una sola vez;
+// - con «reducir movimiento» solo quedan fundidos breves.
 
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const siteRoutes = ['inicio', 'areas', 'enfoque', 'equipo', 'consulta'];
 const internalRoutes = ['panel', 'expedientes', 'clientes', 'agenda', 'documentos'];
-
-// Bloques de la web del estudio que aparecen al bajar con el scroll.
-const revealGroups = [
-  '.sample-intro',
-  '.sample-practice > article',
-  '.studio-steps > li',
-  '.studio-team > article',
-  '.studio-portal-band .sample-container > *',
-  '.studio-contact > *',
-  '.studio-foot'
-];
-// Tarjetas de la app y del portal que entran escalonadas.
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const staggerItems = '.metric, .surface, .case-summary, .hint, .tip-banner';
+const countedKey = 'mi-estudio-digital:numeros-contados';
 
 let lastKey = null;
-let observer = null;
+let stepsObserver = null;
 
 function screenKey(page, id, signedIn) {
   if (siteRoutes.includes(page)) return 'site';
@@ -29,62 +20,64 @@ function screenKey(page, id, signedIn) {
   return page;
 }
 
-function countUp(el) {
-  const target = Number(el.textContent.trim());
-  if (!Number.isFinite(target) || target <= 0 || target > 999) return;
+// Los números del resumen cuentan desde cero solo la primera vez de la sesión.
+function countUpOnce(area) {
+  const numbers = [...area.querySelectorAll('.metric strong')];
+  if (!numbers.length) return;
+  try { if (sessionStorage.getItem(countedKey)) return; sessionStorage.setItem(countedKey, '1'); } catch { return; }
   const start = performance.now();
-  const duration = 700;
-  el.textContent = '0';
+  const duration = 650;
+  const targets = numbers.map(el => Number(el.textContent.trim()));
   const step = now => {
-    if (!el.isConnected) return;
     const t = Math.min(1, (now - start) / duration);
-    el.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
+    const eased = 1 - Math.pow(1 - t, 4);
+    numbers.forEach((el, i) => {
+      if (el.isConnected && Number.isFinite(targets[i])) el.textContent = String(Math.round(targets[i] * eased));
+    });
     if (t < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
 
-function reveal(app) {
-  observer?.disconnect();
-  observer = null;
-  const items = [...app.querySelectorAll(revealGroups.join(','))];
-  if (!items.length || !('IntersectionObserver' in window)) return;
-  for (const el of items) {
-    const siblings = [...el.parentElement.children].filter(child => items.includes(child));
-    el.style.setProperty('--reveal-delay', Math.min(siblings.indexOf(el), 5) * 90 + 'ms');
-    el.classList.add('reveal');
-  }
-  observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('in');
-      observer.unobserve(entry.target);
-    }
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-  items.forEach(el => observer.observe(el));
+// El momento de la web: los tres pasos de «Cómo trabajamos» se encadenan una vez, al llegar a la sección.
+function watchSteps(app) {
+  stepsObserver?.disconnect();
+  stepsObserver = null;
+  const steps = app.querySelector('.studio-steps');
+  if (!steps) return;
+  if (!('IntersectionObserver' in window)) { steps.classList.add('is-drawn'); return; }
+  steps.classList.add('will-draw');
+  stepsObserver = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    steps.classList.add('is-drawn');
+    document.documentElement.dataset.stepsDrawn = '1';
+    stepsObserver.disconnect();
+  }, { threshold: 0.45 });
+  stepsObserver.observe(steps);
 }
 
 export function afterRender({ page, id, signedIn }) {
   const key = screenKey(page, id, signedIn);
   const previous = lastKey;
   lastKey = key;
-  if (key === previous || reduceMotion.matches) return;
   const app = document.getElementById('app');
   const root = app.firstElementChild;
   if (!root) return;
 
-  // Dentro de la app del abogado solo se anima el contenido, no el menú lateral.
-  const bothInternal = previous?.startsWith('app:') && key.startsWith('app:');
-  const area = bothInternal ? root.querySelector('.workspace-body') || root : root;
-  area.classList.add('enter');
-
-  [...area.querySelectorAll(staggerItems)].slice(0, 12).forEach((el, i) => {
-    el.style.setProperty('--enter-delay', 80 + i * 55 + 'ms');
-    el.classList.add('enter-item');
-  });
-  area.querySelectorAll('.metric strong').forEach(countUp);
-  reveal(app);
+  if (key !== previous) {
+    // En la app, al cambiar de sección se mueve el contenido y no el menú lateral.
+    const bothInternal = previous?.startsWith('app:') && key.startsWith('app:');
+    const area = bothInternal ? root.querySelector('.workspace-body') || root : root;
+    area.classList.add('enter');
+    [...area.querySelectorAll(staggerItems)].slice(0, 8).forEach((el, i) => {
+      el.style.setProperty('--enter-delay', [0, 40, 75, 105, 130, 150, 165, 180][i] + 'ms');
+      el.classList.add('enter-item');
+    });
+    if (!reduceMotion.matches) countUpOnce(area);
+  }
+  // La sección se vuelve a dibujar con cada render: si el momento ya ocurrió, queda completo.
+  if (key === 'site') {
+    if (key === previous && document.documentElement.dataset.stepsDrawn) app.querySelector('.studio-steps')?.classList.add('is-drawn');
+    else watchSteps(app);
+  }
 }
-
-// Si se imprime la página, que se vea todo.
-window.addEventListener('beforeprint', () => document.querySelectorAll('.reveal').forEach(el => el.classList.add('in')));

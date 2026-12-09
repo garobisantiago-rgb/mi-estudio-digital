@@ -1,6 +1,7 @@
 import { areas, statuses, priorities, initialState, readState, today, demoLawyer } from './data.js';
 import { answer as assistantAnswer, greeting as assistantGreeting, suggestions as assistantSuggestions } from './assistant.js';
 import { afterRender } from './motion.js';
+import { icon } from './icons.js';
 import { storeAttachments, removeAttachment, clearAttachments, deliverAttachment, acceptedFile, canPreview, fileSize } from './demo-files.js';
 
 // Demo comercial exclusivamente local. No usar como autenticación o gestor real.
@@ -75,7 +76,7 @@ const button = (text, act, attrs='', css='outline') => `<button type="button" cl
 const field = (label,name,value='',type='text',attrs='') => `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" ${attrs}></label>`;
 const badge = status => `<span class="pill ${status==='Archivado'?'gray':status==='En revisión'?'amber':'teal'}">${esc(status)}</span>`;
 const priority = label => `<span class="priority ${label==='Urgente'?'urgent':label==='Importante'?'important':''}">${esc(label || 'Normal')}</span>`;
-const noData = text => `<div class="empty-state"><span aria-hidden="true">◇</span><p>${esc(text)}</p></div>`;
+const noData = text => `<div class="empty-state"><span aria-hidden="true">${icon('inbox')}</span><p>${esc(text)}</p></div>`;
 const ID = () => (crypto?.randomUUID?.() || String(Date.now())+Math.random().toString(36).slice(2)).replaceAll('-','').slice(0,9);
 const createdDocs = () => state.cases.flatMap(c => c.docs.map((doc,i) => ({...doc,case:c,index:i})));
 const docLabel = d => d.uploaded ? (`Archivo adjunto · ${fileSize(d.size)} · ${d.category||'Documento'}`) : 'Documento ficticio de texto';
@@ -153,7 +154,7 @@ function studioHeader(current) {
   const links=[['#areas','Áreas de práctica'],['#enfoque','Cómo trabajamos'],['#equipo','Equipo'],['#consulta','Contacto']];
   return `<header class="sample-nav sample-container studio-head">
       <a class="sample-brand" href="#inicio">${logoMarkup('sample-monogram')}<span>${esc(state.brand.studio)}</span></a>
-      <nav aria-label="Navegación del estudio">${links.map(([href,text])=>`<a href="${href}">${text}</a>`).join('')}<a class="studio-portal-link" href="#portal" ${current==='portal'?'aria-current="page"':''}>Portal de clientes</a></nav>
+      <nav aria-label="Navegación del estudio">${links.map(([href,text])=>`<a href="${href}">${text}</a>`).join('')}</nav><a class="studio-portal-link" href="#portal" ${current==='portal'?'aria-current="page"':''}>Portal de clientes</a>
     </header>`;
 }
 function studioFooter() {
@@ -178,7 +179,7 @@ function studioSite() {
   return `<div class="sample-site studio-site">${studioHeader('inicio')}
     <section class="sample-hero" aria-labelledby="sample-title">
       <div class="sample-hero-copy"><div>
-        <p class="sample-label">Estudio jurídico</p>
+        
         <h1 id="sample-title">${esc(b.studio)}</h1>
         <p class="sample-lede">${esc(b.subtitle)}</p>
         <div class="sample-cta-row"><a class="sample-cta" href="#consulta">Consultar al estudio</a><a class="sample-cta secondary" href="#portal">Ingresar al portal de clientes</a></div>
@@ -303,7 +304,7 @@ function lawyerInbox() {
   const all=[...(state.messages||[])].sort(byDateDesc);
   const pending=all.filter(m=>!m.reply);
   const shown=[...pending,...all.filter(m=>m.reply)].slice(0,4);
-  return `<section class="surface inbox"><div class="section-head"><div><span class="eyebrow">DESDE EL PORTAL DE CLIENTES</span><h2>Consultas de clientes</h2></div><span class="inbox-count${pending.length?' has-pending':''}">${pending.length} pendiente${pending.length===1?'':'s'}</span></div>
+  return `<section class="surface inbox"><div class="section-head"><div><h2>Consultas de clientes</h2></div><span class="inbox-count${pending.length?' has-pending':''}">${pending.length} pendiente${pending.length===1?'':'s'}</span></div>
     ${shown.length?`<div class="inbox-list">${shown.map(m=>lawyerMessage(m)).join('')}</div>`:noData('No hay consultas de clientes.')}</section>`;
 }
 function demoBar() {
@@ -311,7 +312,7 @@ function demoBar() {
   return `<div class="demo-bar-inner">
     <span class="demo-bar-label"><img src="./gsp-logo.png" alt="" width="24" height="24"><span><b>Demo de Mi Estudio Digital</b><small>GSP Consultora Integral · Datos ficticios</small></span></span>
     <nav class="demo-bar-links" aria-label="Opciones de la demostración">
-      <button type="button" class="demo-link" data-action="tour-start">▶ Recorrido guiado</button>
+      <button type="button" class="demo-link" data-action="tour-start">${icon('play')} Recorrido guiado</button>
       <a class="demo-link" href="#portal">Entrar como cliente</a>
       <a class="demo-link" href="#panel">Probar la app del abogado</a>
       <button type="button" class="demo-link" data-action="brand-open">Probalo con tu marca</button>
@@ -330,13 +331,13 @@ function head(title,subtitle,actions='') {
   return `<div class="page-head"><div><h1 class="page-title">${title}</h1><p>${subtitle}</p></div><div class="head-actions">${actions}</div></div>`;
 }
 function frame(active, content) {
-  const nav=[['panel','Resumen','◫'],['expedientes','Expedientes','▤'],['clientes','Clientes','♙'],['agenda','Agenda y plazos','◷'],['documentos','Documentos','▧']];
-  return `<div class="workspace-shell"><aside class="app-sidebar"><div class="side-top"><span class="side-small">MI ESTUDIO DIGITAL</span><span class="side-studio">${logoMarkup('sample-monogram')}<strong>${esc(state.brand.studio)}</strong></span><span class="side-status"><span></span> Datos de demostración</span></div><div class="side-group">ESPACIO DE TRABAJO</div><nav aria-label="Menú de gestión">${nav.map(([id,label,icon])=>`<a href="#${id}" class="side-link ${active===id?'active':''}" ${active===id?'aria-current="page"':''}><span class="side-icon">${icon}</span>${label}</a>`).join('')}</nav><div class="side-bottom"><a href="#inicio">◈ Ver la web del estudio ↗</a><a href="#portal">▣ Ver el portal de clientes ↗</a><small>Registros ficticios.<br>Sin conexión a expedientes judiciales.</small></div></aside><section class="workspace-main"><div class="workspace-top"><div class="crumbs"><span class="indicator"></span> APP DE GESTIÓN / ${esc(active.toUpperCase())}</div><div class="top-account"><span class="role-badge">DEMO</span><span class="account-circle">${esc(demoLawyer.initials)}</span><span class="account-label">${esc(demoLawyer.name)}</span>${button('Cerrar sesión','lawyer-logout')}</div></div><div class="workspace-body">${content}</div></section></div>`;
+  const nav=[['panel','Resumen','panel'],['expedientes','Expedientes','folder'],['clientes','Clientes','users'],['agenda','Agenda y plazos','calendar'],['documentos','Documentos','file']];
+  return `<div class="workspace-shell"><aside class="app-sidebar"><div class="side-top"><span class="side-small">MI ESTUDIO DIGITAL</span><span class="side-studio">${logoMarkup('sample-monogram')}<strong>${esc(state.brand.studio)}</strong></span><span class="side-status"><span></span> Datos de demostración</span></div><div class="side-group">ESPACIO DE TRABAJO</div><nav aria-label="Menú de gestión">${nav.map(([id,label,glyph])=>`<a href="#${id}" class="side-link ${active===id?'active':''}" ${active===id?'aria-current="page"':''}><span class="side-icon">${icon(glyph)}</span>${label}</a>`).join('')}</nav><div class="side-bottom"><a href="#inicio">${icon('web')} Ver la web del estudio ↗</a><a href="#portal">${icon('portal')} Ver el portal de clientes ↗</a><small>Registros ficticios.<br>Sin conexión a expedientes judiciales.</small></div></aside><section class="workspace-main"><div class="workspace-top"><div class="crumbs"><span class="indicator"></span> APP DE GESTIÓN / ${esc(active.toUpperCase())}</div><div class="top-account"><span class="role-badge">DEMO</span><span class="account-circle">${esc(demoLawyer.initials)}</span><span class="account-label">${esc(demoLawyer.name)}</span>${button('Cerrar sesión','lawyer-logout')}</div></div><div class="workspace-body">${content}</div></section></div>`;
 }
 function lawyerLogin() {
   return `<section class="lawyer-login"><div class="wrap app-login-top"><span class="app-login-brand"><img src="./gsp-logo.png" alt="" width="34" height="34"><span><b>Mi Estudio Digital</b><small>App de gestión para estudios jurídicos</small></span></span><a href="#inicio">Ir a la web del estudio ↗</a></div><div class="wrap lawyer-login-grid">
     <div class="surface lawyer-login-card">
-      <span class="eyebrow">APP DE GESTIÓN · MI ESTUDIO DIGITAL</span>
+      
       <h1 tabindex="-1">Ingresá a tu estudio</h1>
       <p>Es la misma app para todos los abogados. Con tu usuario entrás a tus propios clientes y expedientes, conectados con la web de tu estudio.</p>
       <p class="install-note"><b>En el servicio, la app se instala en tu celular o computadora</b> con un link que te enviamos. Acá la probás desde el navegador, sin instalar nada.</p>
@@ -350,12 +351,12 @@ function lawyerLogin() {
       <p class="tiny muted">Ingreso simulado en este navegador: no es una autenticación real ni guarda contraseñas en un servidor.</p>
     </div>
     <aside class="lawyer-login-aside">
-      <span class="eyebrow light-eyebrow">UNA APP, MUCHOS ESTUDIOS</span>
+      
       <h2>Al ingresar, la app carga <em>tu estudio.</em></h2>
-      <div>✓ Tu nombre, tu logo y tus colores</div>
-      <div>✓ Tus clientes y sus expedientes</div>
-      <div>✓ Tu agenda, tareas y documentos</div>
-      <div>✓ Lo que compartís llega al portal de tu web</div>
+      <div>${icon('check')} Tu nombre, tu logo y tus colores</div>
+      <div>${icon('check')} Tus clientes y sus expedientes</div>
+      <div>${icon('check')} Tu agenda, tareas y documentos</div>
+      <div>${icon('check')} Lo que compartís llega al portal de tu web</div>
       <small>Otro abogado entra a la misma app con su usuario y ve solamente lo suyo.</small>
     </aside>
   </div></section>`;
@@ -366,22 +367,22 @@ function caseTable(rows) {
 function panel() {
   const {upcoming,overdue}=scheduledCases();
   const active=state.cases.filter(c=>c.status!=='Archivado').length, urgent=state.cases.filter(c=>c.priority==='Urgente'&&c.status!=='Archivado').length;
-  return frame('panel', head('Bienvenido/a a tu estudio', 'Este es el estado general de tu estudio de ejemplo.', button('＋ Nuevo expediente','new','','dark')) + `
-  <div class="tip-banner"><div><span class="tip-icon">ⓘ</span><b>Estudio de demostración</b><p>Clientes, expedientes y archivos ficticios. Los cambios se guardan solo en este navegador.</p></div></div>
+  return frame('panel', head('Bienvenido/a a tu estudio', 'Este es el estado general de tu estudio de ejemplo.', button(icon('plus')+' Nuevo expediente','new','','dark')) + `
+  <div class="tip-banner"><div><span class="tip-icon">${icon('info')}</span><b>Estudio de demostración</b><p>Clientes, expedientes y archivos ficticios. Los cambios se guardan solo en este navegador.</p></div></div>
   <div class="metric-grid">
-    <div class="metric"><span>Expedientes activos</span><strong>${active}</strong><small>◉ En seguimiento</small></div>
-    <div class="metric"><span>Clientes registrados</span><strong>${clients().length}</strong><small>♙ Contactos de ejemplo</small></div>
-    <div class="metric"><span>Próximos vencimientos</span><strong>${upcoming.length}</strong><small>${overdue.length?overdue.length+' vencidos':'◷ Agenda del estudio'}</small></div>
-    <div class="metric attention"><span>Atención prioritaria</span><strong>${urgent}</strong><small>! Casos urgentes</small></div>
+    <div class="metric"><span>Expedientes activos</span><strong>${active}</strong><small>${icon('pulse')} En seguimiento</small></div>
+    <div class="metric"><span>Clientes registrados</span><strong>${clients().length}</strong><small>${icon('users')} Contactos de ejemplo</small></div>
+    <div class="metric"><span>Próximos vencimientos</span><strong>${upcoming.length}</strong><small>${overdue.length?overdue.length+' vencidos':icon('clock')+' Agenda del estudio'}</small></div>
+    <div class="metric attention"><span>Atención prioritaria</span><strong>${urgent}</strong><small>${icon('alert')} Casos urgentes</small></div>
   </div>
-  <div class="dashboard-grid"><section class="surface"><div class="section-head"><div><span class="eyebrow">SEGUIMIENTO</span><h2>Expedientes recientes</h2></div><a href="#expedientes" class="text-link">Ver todos ↗</a></div>${caseTable(state.cases.slice(0,4))}</section>
-  <section class="surface"><div class="section-head"><div><span class="eyebrow">PRÓXIMAS ACCIONES</span><h2>Agenda cercana</h2></div><a class="text-link" href="#agenda">Ver agenda ↗</a></div><div class="mini-agenda">${upcoming.length?upcoming.slice(0,4).map(c=>`<a href="#expedientes/${encodeURIComponent(c.id)}" class="mini-event"><span class="event-date"><b>${c.deadline.slice(8,10)}</b><small>${month(c.deadline)}</small></span><span><strong>${esc(c.task||'Control del caso')}</strong><small>${esc(c.client)}</small></span><span>↗</span></a>`).join(''):noData('No hay vencimientos próximos.')}</div></section></div>
+  <div class="dashboard-grid"><section class="surface"><div class="section-head"><div><h2>Expedientes recientes</h2></div><a href="#expedientes" class="text-link">Ver todos ↗</a></div>${caseTable(state.cases.slice(0,4))}</section>
+  <section class="surface"><div class="section-head"><div><h2>Agenda cercana</h2></div><a class="text-link" href="#agenda">Ver agenda ↗</a></div><div class="mini-agenda">${upcoming.length?upcoming.slice(0,4).map(c=>`<a href="#expedientes/${encodeURIComponent(c.id)}" class="mini-event"><span class="event-date"><b>${c.deadline.slice(8,10)}</b><small>${month(c.deadline)}</small></span><span><strong>${esc(c.task||'Control del caso')}</strong><small>${esc(c.client)}</small></span><span>↗</span></a>`).join(''):noData('No hay vencimientos próximos.')}</div></section></div>
   ${lawyerInbox()}
   <div class="quick-actions"><div><b>¿Querés mostrar el flujo completo?</b><p>Registrá una novedad en el expediente Olmedo y consultala desde el portal del cliente.</p></div><a href="#expedientes/DEMO-001" class="button dark">Abrir expediente de ejemplo ↗</a></div>
   `);
 }
 function listing() {
-  return frame('expedientes', head('Consulta de expedientes', 'Vista para abogados, organizada por carátula, organismo y número de causa.', button('＋ Nuevo expediente','new','','dark')) + `<div class="hint"><b>Vista inspirada en la consulta de la MEV:</b> estos son registros ficticios cargados en la demo, no movimientos obtenidos de la Suprema Corte. <a href="https://mev.scba.gov.ar/" target="_blank" rel="noopener noreferrer">Ir a la MEV oficial ↗</a></div><div class="surface"><div class="list-toolbar"><div class="search-wrap"><span>⌕</span><input id="case-query" type="search" aria-label="Buscar expedientes" placeholder="Buscar por carátula, causa, receptoría u organismo"></div><select id="case-status" aria-label="Filtrar expedientes por estado"><option value="">Todos los estados</option>${choices(statuses)}</select></div><div id="case-results">${caseTable(state.cases)}</div></div>`);
+  return frame('expedientes', head('Consulta de expedientes', 'Vista para abogados, organizada por carátula, organismo y número de causa.', button(icon('plus')+' Nuevo expediente','new','','dark')) + `<div class="hint"><b>Vista inspirada en la consulta de la MEV:</b> estos son registros ficticios cargados en la demo, no movimientos obtenidos de la Suprema Corte. <a href="https://mev.scba.gov.ar/" target="_blank" rel="noopener noreferrer">Ir a la MEV oficial ↗</a></div><div class="surface"><div class="list-toolbar"><div class="search-wrap"><span>${icon('search')}</span><input id="case-query" type="search" aria-label="Buscar expedientes" placeholder="Buscar por carátula, causa, receptoría u organismo"></div><select id="case-status" aria-label="Filtrar expedientes por estado"><option value="">Todos los estados</option>${choices(statuses)}</select></div><div id="case-results">${caseTable(state.cases)}</div></div>`);
 }
 function clientsView() {
   const list=clients();
@@ -391,7 +392,7 @@ function clientsView() {
     const access=state.accounts.find(a=>a.name===c.name);
     const allowed=access?.allowedCaseIds.filter(id=>c.files.some(f=>f.id===id)).length||0;
     return `<article class="client-card">
-      <div class="client-card-head"><span class="client-avatar">${esc(c.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span><div><strong>${esc(c.name)}</strong><small>${access?'◉ Acceso de prueba configurado':'○ Sin acceso de prueba'}</small></div></div>
+      <div class="client-card-head"><span class="client-avatar">${esc(c.name.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span><div><strong>${esc(c.name)}</strong><small>${access?icon('key')+' Acceso de prueba configurado':icon('keyOff')+' Sin acceso de prueba'}</small></div></div>
       <div class="client-facts"><span>Expedientes del cliente</span><b>${c.files.length}</b></div>
       <div class="client-facts"><span>Visibles en su portal</span><b>${allowed}</b></div>
       <div class="client-facts"><span>Usuario de demostración</span><b>${access?esc(access.username):'Sin asignar'}</b></div>
@@ -429,7 +430,7 @@ function docsView() {
   const list=createdDocs();
   return frame('documentos',head('Documentación', 'Archivos organizados por expediente: PDF, Word e imágenes en esta demostración.', '<a href="#expedientes" class="button dark small">Abrir expedientes ↗</a>') +
     `<div class="hint"><b>Archivos de prueba:</b> los PDF, Word e imágenes que adjuntes se guardan solo en este navegador. No se suben a ningún servidor. Usá únicamente archivos ficticios.</div>
-    <div class="doc-grid">${list.length?list.map(({case:c,index,...d})=>`<article class="doc-card"><div class="doc-symbol">${d.uploaded?'📎':'▤'}</div><div><h3>${esc(d.name)}</h3><p>${esc(c.id)} · ${esc(c.client)}<br>${esc(docLabel(d))}</p><span class="doc-visibility">${d.shared?'◉ Visible al cliente':'◎ Solo estudio'}</span><div class="doc-actions">${docActions(c,d,index)}<a class="text-link" href="#expedientes/${encodeURIComponent(c.id)}">Ver caso ↗</a></div></div></article>`).join(''):noData('Abrí un expediente para adjuntar tu primer archivo de prueba.')}</div>`);
+    <div class="doc-grid">${list.length?list.map(({case:c,index,...d})=>`<article class="doc-card"><div class="doc-symbol">${icon(d.uploaded?'clip':'file')}</div><div><h3>${esc(d.name)}</h3><p>${esc(c.id)} · ${esc(c.client)}<br>${esc(docLabel(d))}</p><span class="doc-visibility">${d.shared?icon('eye')+' Visible al cliente':icon('lock')+' Solo estudio'}</span><div class="doc-actions">${docActions(c,d,index)}<a class="text-link" href="#expedientes/${encodeURIComponent(c.id)}">Ver caso ↗</a></div></div></article>`).join(''):noData('Abrí un expediente para adjuntar tu primer archivo de prueba.')}</div>`);
 }
 function rows(c) {
   return `<div class="case-facts mev-facts"><div><span>Carátula</span><strong>${esc(c.title)}</strong></div><div><span>Número de causa</span><strong>${esc(c.fileNumber||'Sin informar')}</strong></div><div><span>Departamento judicial</span><strong>${esc(c.department||'Sin informar')}</strong></div><div><span>Organismo</span><strong>${esc(c.court||'Sin informar')}</strong></div><div><span>Número de receptoría</span><strong>${esc(c.receptoria||'Sin informar')}</strong></div><div><span>Fecha de inicio</span><strong>${date(c.initiatedAt)}</strong></div><div><span>Materia / fuero</span><strong>${esc(c.area)}</strong></div><div><span>Estado de seguimiento</span><strong>${esc(c.status)}</strong></div><div><span>Cliente</span><strong>${esc(c.client)}</strong></div><div><span>Parte contraria</span><strong>${esc(c.opposing||'Sin informar')}</strong></div><div><span>Profesional</span><strong>${esc(c.responsible||'Sin informar')}</strong></div><div><span>Usuario demo del cliente</span><strong>${esc(state.accounts.find(a=>a.name===c.client)?.username||'Sin configurar')}</strong></div></div>`;
@@ -437,13 +438,13 @@ function rows(c) {
 function entries(c,type,portal=false) {
   const elements=(c[type]||[]).map((e,index)=>({...e,index})).filter(e=>!portal||e.shared).sort((a,b)=>type==='notes'?String(b.at||'').localeCompare(String(a.at||'')):0);
   if(!elements.length) return noData(type==='notes'?'Todavía no hay movimientos disponibles.':'No hay documentación para mostrar.');
-  return `<div class="entry-list">${elements.map(e=>`<div class="entry ${type==='docs'?'file-entry':''}"><span class="entry-dot">${type==='notes'?'↗':e.uploaded?'📎':'▤'}</span><div>${type==='notes'?`<span class="entry-kind">${esc(e.kind||'Novedad')}</span><strong>${esc(e.title||e.body)}</strong>${e.title?`<p class="entry-body">${esc(e.body)}</p>`:''}`:`<strong>${esc(e.name)}</strong>`}<small>${[date(e.at),type==='docs'?esc(docLabel(e)):'',!portal?(e.shared?'Visible al cliente':'Solo estudio'):''].filter(Boolean).join(' · ')}</small>${type==='docs'?docActions(c,e,e.index,portal):''}</div></div>`).join('')}</div>`;
+  return `<div class="entry-list">${elements.map(e=>`<div class="entry ${type==='docs'?'file-entry':''}"><span class="entry-dot">${icon(type==='notes'?'note':e.uploaded?'clip':'file')}</span><div>${type==='notes'?`<span class="entry-kind">${esc(e.kind||'Novedad')}</span><strong>${esc(e.title||e.body)}</strong>${e.title?`<p class="entry-body">${esc(e.body)}</p>`:''}`:`<strong>${esc(e.name)}</strong>`}<small>${[date(e.at),type==='docs'?esc(docLabel(e)):'',!portal?(e.shared?'Visible al cliente':'Solo estudio'):''].filter(Boolean).join(' · ')}</small>${type==='docs'?docActions(c,e,e.index,portal):''}</div></div>`).join('')}</div>`;
 }
 function movementList(c) {
   const notes=(c.notes||[]).map((n,index)=>({...n,index})).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
-  return `<div class="mev-activity" id="mev-activity"><div class="mev-activity-intro"><div><span class="eyebrow">HISTORIAL DE ACTUACIONES</span><h2>Movimientos del expediente</h2><p>Consulta cronológica de ejemplo. Abrí una actuación para leer el texto completo y decidir si puede verla el cliente.</p></div>${button('＋ Registrar actuación','note',`data-id="${esc(c.id)}"`,'dark')}</div>
+  return `<div class="mev-activity" id="mev-activity"><div class="mev-activity-intro"><div><h2>Movimientos del expediente</h2><p>Consulta cronológica de ejemplo. Abrí una actuación para leer el texto completo y decidir si puede verla el cliente.</p></div>${button(icon('plus')+' Registrar actuación','note',`data-id="${esc(c.id)}"`,'dark')}</div>
   <div class="mev-activity-head"><span>FECHA</span><span>ACTUACIÓN / TIPO</span><span>VISIBILIDAD</span><span>DETALLE</span></div>
-  ${notes.length?notes.map(n=>`<details class="mev-act"><summary><span class="mev-act-date">${date(n.at)}</span><span class="mev-act-desc"><b>${esc(n.kind||'MOVIMIENTO')}</b><strong>${esc(n.title||String(n.body||'Actuación sin título').slice(0,75))}</strong></span><span class="mev-act-visibility ${n.shared?'is-shared':''}">${n.shared?'Visible al cliente':'Solo estudio'}</span><span class="mev-act-open">Ver detalle ＋</span></summary><div class="mev-act-expanded"><span class="eyebrow">DETALLE DEL MOVIMIENTO · TEXTO FICTICIO</span><p>${esc(n.body)}</p><div class="mev-act-footer"><span>Registrado: ${date(n.at)}</span>${button(n.shared?'Ocultar al cliente':'Compartir con el cliente','toggle-movement',`data-id="${esc(c.id)}" data-index="${n.index}"`,n.shared?'outline':'dark')}</div></div></details>`).join(''):noData('Todavía no hay actuaciones de ejemplo para esta causa.')}
+  ${notes.length?notes.map(n=>`<details class="mev-act"><summary><span class="mev-act-date">${date(n.at)}</span><span class="mev-act-desc"><b>${esc(n.kind||'MOVIMIENTO')}</b><strong>${esc(n.title||String(n.body||'Actuación sin título').slice(0,75))}</strong></span><span class="mev-act-visibility ${n.shared?'is-shared':''}">${n.shared?'Visible al cliente':'Solo estudio'}</span><span class="mev-act-open">Ver detalle ${icon('plus')}</span></summary><div class="mev-act-expanded"><span class="eyebrow">DETALLE DEL MOVIMIENTO · TEXTO FICTICIO</span><p>${esc(n.body)}</p><div class="mev-act-footer"><span>Registrado: ${date(n.at)}</span>${button(n.shared?'Ocultar al cliente':'Compartir con el cliente','toggle-movement',`data-id="${esc(c.id)}" data-index="${n.index}"`,n.shared?'outline':'dark')}</div></div></details>`).join(''):noData('Todavía no hay actuaciones de ejemplo para esta causa.')}
   <p class="mev-act-disclaimer">Las actuaciones se cargan manualmente y no se consultan ni actualizan desde la MEV. No son notificaciones judiciales.</p></div>`;
 }
 function detail(c) {
@@ -452,19 +453,19 @@ function detail(c) {
   const latest=[...(c.notes||[])].sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')))[0];
   return frame('expedientes', `<a class="breadcrumbs" href="#expedientes">← Volver a expedientes</a>` + head(esc(c.title), `${esc(c.id)} · Actualizado ${date(c.updatedAt)}`, button('Editar ficha','edit',`data-id="${esc(c.id)}"`,'dark')) + `
   <div class="mev-banner"><div><span>CONSULTA DE CAUSA · VISTA DEL ABOGADO</span><strong>Ficha judicial de demostración</strong><p>Diseño inspirado en la consulta de expedientes de la MEV, con información ficticia y carga manual.</p></div><a href="https://mev.scba.gov.ar/" target="_blank" rel="noopener noreferrer">Consultar MEV oficial ↗</a></div>
-  <section class="surface mev-file-card"><div class="mev-file-head"><div><span class="eyebrow">DATOS DE LA CAUSA</span><h2>${esc(c.title)}</h2><p>${esc(c.court||'Organismo no informado')} · ${esc(c.department||'Departamento no informado')}</p></div><div class="mev-file-num"><span>N.º DE CAUSA</span><strong>${esc(c.fileNumber||c.id)}</strong></div></div>${rows(c)}<p class="tiny muted">Todos los números y organismos de esta vista son ilustrativos. Consultá el sistema judicial oficial para información auténtica.</p></section>
+  <section class="surface mev-file-card"><div class="mev-file-head"><div><h2>${esc(c.title)}</h2><p>${esc(c.court||'Organismo no informado')} · ${esc(c.department||'Departamento no informado')}</p></div><div class="mev-file-num"><span>N.º DE CAUSA</span><strong>${esc(c.fileNumber||c.id)}</strong></div></div>${rows(c)}<p class="tiny muted">Todos los números y organismos de esta vista son ilustrativos. Consultá el sistema judicial oficial para información auténtica.</p></section>
   <section class="mev-stats"><div><span>ÚLTIMA ACTUACIÓN</span><strong>${date(latest?.at||c.updatedAt)}</strong><small>${esc(latest?.title||latest?.body||'Sin movimientos de ejemplo')}</small></div><div><span>ACTUACIONES CARGADAS</span><strong>${(c.notes||[]).length}</strong><small>${(c.notes||[]).filter(n=>n.shared).length} visibles en portal cliente</small></div><div><span>FECHA DE CONTROL INTERNO</span><strong>${date(c.deadline)}</strong><small>${esc(c.task||'Sin tarea pendiente')}</small></div></section>
   <section class="surface mev-movement-surface">${movementList(c)}</section>
   <div class="case-summary"><div><span>ESTADO ACTUAL</span>${badge(c.status)}</div><div><span>PRIORIDAD</span>${priority(c.priority)}</div><div><span>AVANCE ORIENTATIVO</span><div class="progress"><i style="width:${Math.min(100,Math.max(0,Number(c.progress)||0))}%"></i></div><strong>${Number(c.progress)||0}%</strong></div><div><span>VENCIMIENTO REGISTRADO</span><strong>${date(c.deadline)}</strong></div></div>
   <div class="detail-grid"><div class="detail-main">
-    <section class="surface"><div class="section-head file-section-head"><h2>Documentos del expediente</h2><div class="file-header-actions">${button('＋ Adjuntar PDF / Word','upload-files',`data-id="${esc(c.id)}"`,'dark')}${button('＋ Nota de texto','doc',`data-id="${esc(c.id)}"`)}</div></div>
+    <section class="surface"><div class="section-head file-section-head"><h2>Documentos del expediente</h2><div class="file-header-actions">${button(icon('plus')+' Adjuntar PDF / Word','upload-files',`data-id="${esc(c.id)}"`,'dark')}${button(icon('plus')+' Nota de texto','doc',`data-id="${esc(c.id)}"`)}</div></div>
     <p class="file-help">Podés adjuntar PDF, Word o imágenes, y decidir qué archivo podrá descargar el cliente de prueba. Solo se guardan en este navegador.</p>${entries(c,'docs')}</section>
   </div><div class="detail-aside">
-    <section class="surface"><div class="section-head"><h2>Lista de tareas</h2>${button('＋ Nueva tarea','task',`data-id="${esc(c.id)}"`)}</div><div class="task-progress">${done} de ${tasks.length} realizadas</div><div class="progress thin"><i style="width:${tasks.length?done/tasks.length*100:0}%"></i></div><div class="task-list">${tasks.map((t,i)=>`<label class="task-item"><input type="checkbox" data-task-index="${i}" data-case-id="${esc(c.id)}" ${t.done?'checked':''}><span class="${t.done?'done':''}">${esc(t.title)}</span></label>`).join('')}</div></section>
-    <section class="surface"><div class="section-head"><h2>Peritos</h2>${button('＋ Registrar','expert',`data-id="${esc(c.id)}"`)}</div>${(c.experts||[]).length?c.experts.map(e=>`<div class="compact-entry"><strong>${esc(e.name)}</strong><small>${esc(e.specialty)} · ${esc(e.status)}</small></div>`).join(''):noData('Sin peritos registrados en este ejemplo.')}</section>
-    <section class="surface"><div class="section-head"><h2>Oficios y diligencias</h2>${button('＋ Registrar','oficio',`data-id="${esc(c.id)}"`)}</div>${(c.oficios||[]).length?c.oficios.map((o,i)=>`<div class="compact-entry"><strong>${esc(o.entity)}</strong><small>${esc(o.status)} · ${date(o.at)}</small>${o.status!=='Diligenciado'?button('Marcar diligenciado','oficio-done',`data-id="${esc(c.id)}" data-index="${i}"`):''}</div>`).join(''):noData('Aún no se registraron oficios.')}</section>
+    <section class="surface"><div class="section-head"><h2>Lista de tareas</h2>${button(icon('plus')+' Nueva tarea','task',`data-id="${esc(c.id)}"`)}</div><div class="task-progress">${done} de ${tasks.length} realizadas</div><div class="progress thin"><i style="width:${tasks.length?done/tasks.length*100:0}%"></i></div><div class="task-list">${tasks.map((t,i)=>`<label class="task-item"><input type="checkbox" data-task-index="${i}" data-case-id="${esc(c.id)}" ${t.done?'checked':''}><span class="${t.done?'done':''}">${esc(t.title)}</span></label>`).join('')}</div></section>
+    <section class="surface"><div class="section-head"><h2>Peritos</h2>${button(icon('plus')+' Registrar','expert',`data-id="${esc(c.id)}"`)}</div>${(c.experts||[]).length?c.experts.map(e=>`<div class="compact-entry"><strong>${esc(e.name)}</strong><small>${esc(e.specialty)} · ${esc(e.status)}</small></div>`).join(''):noData('Sin peritos registrados en este ejemplo.')}</section>
+    <section class="surface"><div class="section-head"><h2>Oficios y diligencias</h2>${button(icon('plus')+' Registrar','oficio',`data-id="${esc(c.id)}"`)}</div>${(c.oficios||[]).length?c.oficios.map((o,i)=>`<div class="compact-entry"><strong>${esc(o.entity)}</strong><small>${esc(o.status)} · ${date(o.at)}</small>${o.status!=='Diligenciado'?button('Marcar diligenciado','oficio-done',`data-id="${esc(c.id)}" data-index="${i}"`):''}</div>`).join(''):noData('Aún no se registraron oficios.')}</section>
     <section class="surface"><div class="section-head"><h2>Mensajes del cliente</h2></div>${(()=>{const list=(state.messages||[]).filter(m=>m.caseId===c.id).sort(byDateDesc);return list.length?`<div class="inbox-list">${list.map(m=>lawyerMessage(m,false)).join('')}</div>`:noData('El cliente todavía no envió mensajes.');})()}</section>
-    <div class="portal-tip"><span>▣ VISTA DEL CLIENTE</span><h3>¿Cómo recibe las novedades?</h3><p>Primero ingresa con usuario y contraseña de prueba. Después ve solamente los expedientes autorizados y sus documentos compartidos.</p>${button('Probar ingreso de este cliente ↗','client-case',`data-id="${esc(c.id)}"`,'gold')}</div>
+    <div class="portal-tip"><span>${icon('portal')} VISTA DEL CLIENTE</span><h3>¿Cómo recibe las novedades?</h3><p>Primero ingresa con usuario y contraseña de prueba. Después ve solamente los expedientes autorizados y sus documentos compartidos.</p>${button('Probar ingreso de este cliente ↗','client-case',`data-id="${esc(c.id)}"`,'gold')}</div>
   </div></div>`);
 }
 function portal() {
@@ -474,25 +475,25 @@ function portal() {
   const suggested=state.accounts.find(a=>a.name===preferredClientName) || state.accounts[0];
   const sampleAccount=state.accounts.find(a=>a.id===sampleClientId);
   return `<div class="sample-site studio-portal">${studioHeader('portal')}
-  <section class="portal-header"><div class="wrap"><span class="eyebrow light-eyebrow">PORTAL DE CLIENTES · ${esc(state.brand.studio.toLocaleUpperCase('es-AR'))}</span><h1>Tu trámite, <em>a un clic.</em></h1><p>Ingresá con el usuario que te dio tu abogado y consultá tus expedientes cuando quieras, sin necesidad de llamar al estudio.</p></div></section>
+  <section class="portal-header"><div class="wrap"><h1>Tu trámite, <em>a un clic.</em></h1><p>Ingresá con el usuario que te dio tu abogado y consultá tus expedientes cuando quieras, sin necesidad de llamar al estudio.</p></div></section>
   <div class="wrap portal-body">
     <div class="hint"><b>Acceso de ejemplo:</b> los usuarios y claves son ficticios. Este prototipo no autentica usuarios en un servidor ni protege expedientes reales. Nunca ingresar información confidencial.</div>
     ${!account?`<div class="portal-grid">
-      <section class="surface portal-search"><div class="eyebrow">INGRESO DE CLIENTES</div><h2>Accedé a tu espacio privado</h2><p>Probá el flujo con un usuario y contraseña de demostración.</p>
+      <section class="surface portal-search"><h2>Accedé a tu espacio privado</h2><p>Probá el flujo con un usuario y contraseña de demostración.</p>
         <form id="client-login" class="fields client-login-form">
           ${field('Usuario','username',suggested?.username||'','text','required autocomplete="off"')}
           ${field('Contraseña','password','','password','required autocomplete="off"')}
           ${clientLoginError?`<p role="alert" class="login-error">${esc(clientLoginError)}</p>`:''}
           <button class="button dark">Ingresar a mis expedientes ↗</button>
         </form>${sampleAccount?`<div class="sample-credentials"><b>Perfil ficticio de Valentina</b>${button('Entrar como cliente de muestra','sample-client')}${sampleAccount.username==='valentina.demo'&&sampleAccount.password==='demo1234'?'<small>Para probar el formulario: <strong>valentina.demo</strong> / <strong>demo1234</strong></small>':''}</div>`:''}
-      </section><aside class="portal-help"><span>¿QUÉ VA A ENCONTRAR TU CLIENTE?</span><div>✓ Sus propios expedientes autorizados</div><div>✓ Estado y últimas novedades compartidas</div><div>✓ Documentos habilitados por el abogado</div><div>✓ Acceso independiente de otros clientes</div><small>El estudio decide qué expedientes y documentos ve cada cliente.</small></aside>
+      </section><aside class="portal-help"><span>¿QUÉ VA A ENCONTRAR TU CLIENTE?</span><div>${icon('check')} Sus propios expedientes autorizados</div><div>${icon('check')} Estado y últimas novedades compartidas</div><div>${icon('check')} Documentos habilitados por el abogado</div><div>${icon('check')} Acceso independiente de otros clientes</div><small>El estudio decide qué expedientes y documentos ve cada cliente.</small></aside>
     </div>`:`
-    <div class="client-welcome"><div><span class="eyebrow">SESIÓN DE EJEMPLO</span><h2 tabindex="-1">Bienvenido/a, ${esc(account.name)}</h2><p>Estos son los expedientes que tu estudio te habilitó para consultar.</p></div>${button('Cerrar sesión','client-logout')}</div>
+    <div class="client-welcome"><div><h2 tabindex="-1">Bienvenido/a, ${esc(account.name)}</h2><p>Estos son los expedientes que tu estudio te habilitó para consultar.</p></div>${button('Cerrar sesión','client-logout')}</div>
     <div class="client-portal-layout">
-      <aside class="surface client-cases"><div class="eyebrow">MIS EXPEDIENTES</div><h3>Mis trámites (${allowed.length})</h3>
+      <aside class="surface client-cases"><h3>Mis trámites (${allowed.length})</h3>
         ${allowed.length?allowed.map(c=>`<button type="button" class="client-case ${selected?.id===c.id?'selected':''}" data-action="select-client-case" data-id="${esc(c.id)}"><strong>${esc(c.title)}</strong><small>${esc(c.id)} · ${esc(c.status)}</small></button>`).join(''):noData('El estudio todavía no te habilitó expedientes en esta demo.')}
       </aside>
-      ${selected?`<div class="client-case-detail"><div class="portal-result-head"><div><span class="eyebrow">EXPEDIENTE ${esc(selected.id)}</span><h2>${esc(selected.title)}</h2><p>Cliente: ${esc(selected.client)}</p></div>${badge(selected.status)}</div>
+      ${selected?`<div class="client-case-detail"><div class="portal-result-head"><div><h2>${esc(selected.title)}</h2><p>Expediente ${esc(selected.id)} · Cliente: ${esc(selected.client)}</p></div>${badge(selected.status)}</div>
       <div class="portal-result-grid"><div class="surface"><h3>Estado del trámite</h3>${selected.nextStep?`<div class="next-step"><span>PRÓXIMO PASO</span><p>${esc(selected.nextStep)}</p></div>`:''}<div class="portal-progress"><span>Avance del trámite</span><div class="progress"><i style="width:${Math.min(100,Math.max(0,Number(selected.progress)||0))}%"></i></div><strong>${Math.min(100,Math.max(0,Number(selected.progress)||0))}%</strong></div><div class="info-pairs"><div><span>Juzgado</span><strong>${esc(selected.court||'Sin informar')}</strong></div><div><span>Número de causa</span><strong>${esc(selected.fileNumber||'Sin informar')}</strong></div><div><span>Materia</span><strong>${esc(selected.area)}</strong></div><div><span>Última novedad</span><strong>${date(selected.updatedAt)}</strong></div><div><span>Profesional a cargo</span><strong>${esc(selected.responsible||'Estudio')}</strong></div></div><span class="muted tiny">Información ilustrativa sin valor judicial.</span></div><div class="surface"><h3>Novedades compartidas</h3>${entries(selected,'notes',true)}</div><div class="surface"><h3>Documentos autorizados</h3>${entries(selected,'docs',true)}</div>${clientMessages(selected)}</div></div>`:'<div class="surface">'+noData('Sin expedientes habilitados.')+'</div>'}
     </div>`}
     <div class="portal-return"><a class="button outline" href="#inicio">← Volver a la web del estudio</a></div>
@@ -561,7 +562,7 @@ function entryForm(c,type) {
 function attachmentForm(c) {
   showDialog('Adjuntar archivos al expediente', `
     <form class="fields attachment-form" id="attachment-form" data-id="${esc(c.id)}">
-      <div class="upload-target"><span class="upload-target-icon">📎</span><div><strong>${esc(c.title)}</strong><small>${esc(c.fileNumber||c.id)} · ${esc(c.client)}</small></div></div>
+      <div class="upload-target"><span class="upload-target-icon">${icon('clip')}</span><div><strong>${esc(c.title)}</strong><small>${esc(c.fileNumber||c.id)} · ${esc(c.client)}</small></div></div>
       <label>Seleccionar archivos PDF, Word o imágenes
         <input name="files" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png,image/webp" multiple required>
       </label>

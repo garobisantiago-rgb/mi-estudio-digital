@@ -57,10 +57,21 @@ Para comercializarlo con datos reales hay que agregar cuentas por estudio y por 
 - `assistant.js`: preguntas y respuestas del asistente del estudio.
 - `demo-files.js`: archivos adjuntos guardados en el navegador.
 - `*.css`: estilos. `connected-demo.css` contiene la barra de demo, la web del estudio, el portal, el ingreso a la app y los ajustes de la v19.
-- `motion.js` y `motion.css`: animaciones (v27).
-- `manifest.webmanifest`, `icon.svg` y `sw.js`: instalación como app (caché `mi-estudio-digital-demo-v27`).
+- `motion.js` y `motion.css`: animaciones. `polish.css`: pulido de diseño (v28). `icons.js`: íconos dibujados.
+- `manifest.webmanifest`, `icon.svg` y `sw.js`: instalación como app (caché `mi-estudio-digital-demo-v28`).
 - `robots.txt` y `sitemap.xml`: indexación del sitio.
 - `CNAME`: dominio de la página. `.nojekyll`: indica que se publique tal cual.
+
+## Cambios de la versión 28
+
+Revisión con las skills impeccable, taste-skill y emil-design-eng.
+
+- Animaciones: se quita la aparición de cada bloque al bajar; quedan la entrada de la portada y un solo momento en «Cómo trabajamos» (una línea une los pasos y los números se encienden en orden). En la app, entradas más cortas (200-280 ms) y los números del resumen cuentan solo la primera vez de la sesión. Los botones responden al apretarlos.
+- Áreas de práctica en lista a dos columnas con filetes, en lugar de seis tarjetas iguales.
+- Sin etiquetas en mayúsculas encima de los títulos.
+- Íconos dibujados en la app en lugar de símbolos de teclado.
+- Más contraste en los textos de sección, sin palabras sueltas al final de los párrafos, colores del estudio al seleccionar texto y al navegar con teclado.
+- Celular: el menú del estudio ocupa dos líneas (marca y portal arriba, secciones deslizables abajo) y la barra de demo indica que se desliza.
 
 ## Cambios de la versión 27
 
