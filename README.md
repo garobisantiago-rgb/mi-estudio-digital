@@ -14,13 +14,13 @@ La explicación comercial del servicio (planes, funciones, prueba de 15 días, p
 
 - **Barra de demostración (arriba, en todas las pantallas):** es lo único de GSP. Tiene «Recorrido guiado», «Entrar como cliente», «Probar la app del abogado», «Probalo con tu marca» y «Consultar por WhatsApp» (WhatsApp de Santiago Garobi, definido en `COMMERCIAL_WHATSAPP` de `app.js`).
 - **Web del estudio de muestra (portada):** «Moreno & Leiva Abogados», estudio ficticio. Secciones: inicio, áreas de práctica, cómo trabajamos, equipo, franja del portal de clientes, contacto y pie de página. La web no tiene acceso a la app del abogado, porque en el servicio la app se instala aparte. El formulario de contacto no envía ni guarda nada: muestra un aviso.
-- **Portal de clientes (`#portal`):** dentro de la web del estudio y con su marca. Ingreso con **valentina.demo** / **demo1234** o con «Entrar como cliente de muestra». Muestra solo las causas asignadas y los movimientos y documentos compartidos. El expediente de Valentina (sucesión, DEMO-001) viene cargado completo: 11 actuaciones (2 internas que ella no ve), 6 documentos (1 interno), tareas, oficios, avance y un «Próximo paso» escrito para el cliente.
-- **App de gestión (`#panel`):** se abre solo desde la barra de demo (en el servicio se instala en el celular o la computadora con un link). Primero pide el ingreso del abogado: **abogado.demo** / **demo1234** o «Entrar como abogado de muestra» (Dra. Andrea Moreno, ficticia). La sesión dura mientras la pestaña esté abierta (`sessionStorage`). Incluye resumen, expedientes con vista inspirada en la MEV, clientes y accesos, agenda y documentos (adjuntos PDF, Word e imágenes guardados en el navegador).
-- **Probalo con tu marca:** ventana para cambiar nombre del estudio, presentación, color, logo PNG/JPG/WebP (hasta 180 KB), correo y WhatsApp del estudio. El color tiñe la web y el portal; el logo aparece en la web, el portal y la app. También tiene «Restablecer demo».
+- **Portal de clientes (`#portal`): conectado de verdad con la app oficial.** Dentro de la web del estudio y con su marca. El cliente entra con el usuario que le dio su abogado y ve sus expedientes reales: estado, avance, próximo paso, y solo las novedades y documentos que el abogado marcó como visibles en la app. Para probarlo: **valentina.demo** / **demo1234** o «Entrar como Valentina». Si un cliente real entra con contraseña provisoria, el portal le pide elegir una nueva. La conexión está en `portal-conectado.js`, que se copia tal cual a la web de cada estudio.
+- **App del abogado (`#app`):** ya no hay una copia simulada. Esa pantalla explica la app y abre la **app oficial** (app.gspconsultoraintegral.com.ar) con la cuenta de demostración **abogado.demo** / **demo1234**. Lo que se comparte ahí aparece en el portal de esta web al instante. Las direcciones viejas (`#panel`, `#expedientes`, etc.) llevan a esta pantalla.
+- **Probalo con tu marca:** ventana para cambiar nombre del estudio, presentación, color, logo PNG/JPG/WebP (hasta 180 KB), correo y WhatsApp del estudio. Cambia cómo se ven la web y el portal, solo en este navegador. «Restablecer demo» vuelve a la marca de ejemplo.
 - **Asistente del estudio (botón «¿Tenés una consulta?», abajo a la derecha, en la web y el portal):** chat de **demostración con respuestas preparadas**, no es una inteligencia artificial. Reconoce la pregunta por palabras clave, con o sin tildes y con sinónimos (`assistant.js`). Responde sobre horarios, ubicación, turnos, costos, temas del estudio (laboral, ART, familia, sucesiones, daños, consumidor, contratos), urgencias, el portal y un glosario de unos 25 términos judiciales. En el portal conoce el expediente del cliente: estado, próximo paso, documentos, datos del juzgado y qué significa la última novedad, usando solo lo que el abogado compartió. Si no tiene respuesta, o la pregunta la tiene que contestar el abogado («¿voy a ganar?»), ofrece contactarlo: en la web, WhatsApp del estudio o formulario; en el portal, «Escribirle a mi abogado».
 - **Chat con inteligencia artificial (opcional):** en `index.html` hay un bloque marcado «CHAT CON INTELIGENCIA ARTIFICIAL» con `<template id="ia-chat"></template>`. Si se pega ahí el código para insertar de un servicio de chat con IA (Chatbase, Tidio, Botpress u otro), la página lo carga sola: en la web del estudio responde la IA, y en el portal el asistente del expediente pasa abajo a la izquierda («Consultas sobre mi expediente»). Si el bloque está vacío, funciona el asistente con respuestas preparadas. La guía y el texto para entrenar la IA están en el documento «IA del estudio: guía y entrenamiento», que se entrega aparte del sitio.
-- **Mensajes cliente ↔ abogado:** lo que el cliente escribe desde el portal o el asistente aparece en la app del abogado («Consultas de clientes» en el panel y «Mensajes del cliente» en el expediente). El abogado responde desde la app y el cliente ve la respuesta en «Mensajes con tu abogado». Hay un mensaje de ejemplo ya respondido.
-- **Recorrido guiado:** siete pasos: web del estudio, ingreso a la app, panel, expediente, clientes, portal y «Probalo con tu marca».
+- **Mensajes cliente ↔ abogado:** se sacaron por ahora, porque la app oficial todavía no los tiene. Cuando se agreguen a la app, vuelven al portal.
+- **Recorrido guiado:** cuatro pasos: web del estudio, app del abogado (abre la app oficial), portal del cliente y «Probalo con tu marca».
 
 ## Publicación
 
@@ -30,7 +30,7 @@ En cada versión nueva, cambiar el número `?v=` de los estilos y de `app.js` en
 
 ## Datos y fechas
 
-La información demostrativa se guarda solo en `localStorage` bajo la clave `mi-estudio-digital:demo-comercial:v2`. Los archivos adjuntos se guardan en IndexedDB del navegador. Se importan datos de versiones anteriores del mismo origen; si tenían el estudio «Estudio Jurídico Modelo», pasa a «Moreno & Leiva Abogados».
+Los expedientes del portal vienen de la app oficial (cuenta de demostración, que vuelve a los datos de ejemplo todos los días). La marca de prueba se guarda solo en `localStorage` bajo la clave `mi-estudio-digital:demo-comercial:v2`. Los archivos adjuntos se guardan en IndexedDB del navegador. Se importan datos de versiones anteriores del mismo origen; si tenían el estudio «Estudio Jurídico Modelo», pasa a «Moreno & Leiva Abogados».
 
 Los vencimientos, actuaciones y documentos de ejemplo se trasladan al día en que se abre la demo, para que la agenda siempre muestre próximos vencimientos. Lo que la persona carga o edita conserva sus fechas. El día de referencia se guarda en `datesAnchor` (ver `data.js`).
 
@@ -132,3 +132,9 @@ Para el servicio real, un asistente con inteligencia artificial necesita un serv
 - Fechas de ejemplo relativas al día actual.
 - Corrección de la descarga de documentos de muestra.
 - Logo optimizado a 512 × 512 px.
+
+## Conexión con la app oficial
+
+- La dirección de la app está en `index.html`, en `<meta name="mi-estudio-digital-app">`.
+- La app solo le responde a las webs cargadas en «Estudios» (campo «Web del estudio»). Esta demo está cargada en el estudio de demostración «Moreno & Leiva Abogados».
+- Para la web de un estudio nuevo: copiar `portal-conectado.js`, poner el `<meta>` y cargar la dirección de la web en «Estudios» de la app.
