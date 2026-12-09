@@ -2,7 +2,7 @@
 // Lo que el abogado carga en la app y marca como visible para el cliente se lee de acá.
 // Se reutiliza tal cual en la web de cada estudio: la app solo le responde a las webs cargadas en «Estudios».
 // La dirección de la app sale de <meta name="mi-estudio-digital-app"> en index.html.
-export const APP_URL = (document.querySelector('meta[name="mi-estudio-digital-app"]')?.content || 'https://app.gspconsultoraintegral.com.ar').replace(/\/$/, '');
+export const APP_URL = (document.querySelector('meta[name="mi-estudio-digital-app"]')?.content || 'https://gestion.gspconsultoraintegral.com.ar').replace(/\/$/, '');
 const API = APP_URL + '/api';
 const TOKEN_KEY = 'mi-estudio-digital:portal';
 
