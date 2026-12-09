@@ -202,7 +202,8 @@ function studioWhatsAppHref() {
 function assistantActions(reply,ctx) {
   const items=(reply.links||[]).map(l=>`<a class="assistant-action" href="${esc(l.href)}">${esc(l.label)}</a>`);
   if(reply.contact){
-    const wa=studioWhatsAppHref(), css='assistant-action primary';
+    if(ctx.case)items.push(`<button type="button" class="assistant-action primary" data-action="client-message">Escribirle a mi abogado</button>`);
+    const wa=studioWhatsAppHref(), css='assistant-action'+(ctx.case?'':' primary');
     items.push(wa?`<a class="${css}" href="${wa}" target="_blank" rel="noopener noreferrer">WhatsApp del estudio ↗</a>`:`<button type="button" class="${css}" data-action="studio-whatsapp">WhatsApp del estudio</button>`);
     if(!ctx.account)items.push('<a class="assistant-action" href="#consulta">Dejar una consulta</a>');
   }
@@ -316,6 +317,24 @@ function portalEntries(list,type) {
     ?`<span class="entry-kind">${esc(e.kind||'Novedad')}</span><strong>${esc(e.title)}</strong>${e.body?`<p class="entry-body">${esc(e.body)}</p>`:''}<small>${date(e.at)}</small>`
     :`<strong>${esc(e.name)}</strong><small>${date(e.at)}</small><div class="file-actions">${button('Ver','portal-doc',`data-id="${esc(e.id)}"`,'dark')}${button('Descargar','portal-doc',`data-id="${esc(e.id)}" data-download="1"`)}</div>`}</div></div>`).join('')}</div>`;
 }
+// Fecha y hora de un mensaje: llega en hora UTC y se muestra en hora argentina.
+function messageTime(utc) {
+  const d=new Date(String(utc||'').replace(' ','T')+'Z');
+  return isNaN(d)?'':new Intl.DateTimeFormat('es-AR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'America/Argentina/Buenos_Aires'}).format(d);
+}
+function portalMessages(c) {
+  const lawyer=c.responsible||'tu abogado';
+  return `<div class="surface portal-messages" id="mensajes"><div class="section-head"><h3>Mensajes con tu abogado</h3></div>
+    <div class="portal-chat-log" aria-live="polite">${c.messages.length?c.messages.map(m=>`<article class="chat-msg ${m.fromClient?'out':'in'}"><p>${esc(m.text).replace(/\n/g,'<br>')}</p><small>${m.fromClient?'Vos':esc(m.author)} · ${esc(messageTime(m.at))}${m.fromClient&&m.read?' · Leído':''}</small></article>`).join('')
+      :`<p class="chat-empty">¿Tenés una duda sobre tu trámite? Escribile a ${esc(lawyer)} y te va a responder por acá.</p>`}</div>
+    <form id="client-message-form" class="portal-chat-form" data-id="${esc(c.id)}">
+      <label class="sr-only" for="portal-msg">Tu mensaje</label>
+      <textarea id="portal-msg" name="text" rows="3" maxlength="2000" required placeholder="Escribí tu mensaje…">${esc(assistantPrefill)}</textarea>
+      <button class="button dark">Enviar</button>
+    </form>
+    <small class="chat-note">Le llega a ${esc(lawyer)} en la app del estudio. Para urgencias, llamá o escribí al estudio.</small>
+  </div>`;
+}
 function portal() {
   const {user,cases,detail:selected,loading,error}=portalState;
   const top=`<div class="sample-site studio-portal">${studioHeader('portal')}
@@ -346,10 +365,10 @@ function portal() {
     <div class="client-welcome"><div><h2 tabindex="-1">Hola, ${esc(user.name.split(' ')[0])}</h2><p>Estos son tus expedientes en ${esc(user.studio?.name||state.brand.studio)}.</p></div>${button('Cerrar sesión','client-logout')}</div>
     <div class="client-portal-layout">
       <aside class="surface client-cases"><h3>Mis trámites (${cases.length})</h3>
-        ${cases.length?cases.map(c=>`<button type="button" class="client-case ${selected?.id===c.id?'selected':''}" data-action="select-client-case" data-id="${esc(c.id)}"><strong>${esc(c.title)}</strong><small>${esc(c.fileNumber||c.area)} · ${esc(c.status)}</small></button>`).join(''):noData('Tu estudio todavía no cargó expedientes a tu nombre.')}
+        ${cases.length?cases.map(c=>`<button type="button" class="client-case ${selected?.id===c.id?'selected':''}" data-action="select-client-case" data-id="${esc(c.id)}"><strong>${esc(c.title)}</strong><small>${esc(c.fileNumber||c.area)} · ${esc(c.status)}</small>${c.unread&&selected?.id!==c.id?`<span class="chat-badge">${c.unread===1?'1 mensaje nuevo':c.unread+' mensajes nuevos'}</span>`:''}</button>`).join(''):noData('Tu estudio todavía no cargó expedientes a tu nombre.')}
       </aside>
       ${selected?`<div class="client-case-detail"><div class="portal-result-head"><div><h2>${esc(selected.title)}</h2><p>${selected.fileNumber?'Expediente '+esc(selected.fileNumber):esc(selected.area)}</p></div>${badge(selected.status)}</div>
-      <div class="portal-result-grid"><div class="surface"><h3>Estado del trámite</h3>${selected.nextStep?`<div class="next-step"><span>PRÓXIMO PASO</span><p>${esc(selected.nextStep)}</p></div>`:''}<div class="portal-progress"><span>Avance del trámite</span><div class="progress"><i style="width:${progress}%"></i></div><strong>${progress}%</strong></div><div class="info-pairs"><div><span>Juzgado</span><strong>${esc(selected.court||'Sin informar')}</strong></div><div><span>Número de causa</span><strong>${esc(selected.fileNumber||'Sin informar')}</strong></div><div><span>Materia</span><strong>${esc(selected.area||'Sin informar')}</strong></div><div><span>Última novedad</span><strong>${date(selected.updatedAt)}</strong></div><div><span>Profesional a cargo</span><strong>${esc(selected.responsible||'Estudio')}</strong></div></div></div><div class="surface"><h3>Novedades</h3>${portalEntries(selected.notes,'notes')}</div><div class="surface"><h3>Documentos</h3>${portalEntries(selected.docs,'docs')}</div></div></div>`
+      <div class="portal-result-grid"><div class="surface"><h3>Estado del trámite</h3>${selected.nextStep?`<div class="next-step"><span>PRÓXIMO PASO</span><p>${esc(selected.nextStep)}</p></div>`:''}<div class="portal-progress"><span>Avance del trámite</span><div class="progress"><i style="width:${progress}%"></i></div><strong>${progress}%</strong></div><div class="info-pairs"><div><span>Juzgado</span><strong>${esc(selected.court||'Sin informar')}</strong></div><div><span>Número de causa</span><strong>${esc(selected.fileNumber||'Sin informar')}</strong></div><div><span>Materia</span><strong>${esc(selected.area||'Sin informar')}</strong></div><div><span>Última novedad</span><strong>${date(selected.updatedAt)}</strong></div><div><span>Profesional a cargo</span><strong>${esc(selected.responsible||'Estudio')}</strong></div></div></div><div class="surface"><h3>Novedades</h3>${portalEntries(selected.notes,'notes')}</div><div class="surface"><h3>Documentos</h3>${portalEntries(selected.docs,'docs')}</div>${portalMessages(selected)}</div></div>`
       :cases.length?`<div class="surface">${noData(loading?'Cargando…':'Elegí un trámite.')}</div>`:''}
     </div>`+bottom;
 }
@@ -376,6 +395,9 @@ function render() {
   if(guideStep>=0)app.insertAdjacentHTML('beforeend',tourDock());
   if(publicAnchors.includes(page))requestAnimationFrame(()=>document.getElementById(page)?.scrollIntoView({block:'start'}));
   renderAssistant();
+  // La conversación con el abogado arranca mostrando el último mensaje.
+  const chatLog=document.querySelector('.portal-chat-log');
+  if(chatLog)chatLog.scrollTop=chatLog.scrollHeight;
   afterRender({page:page==='portal'?'portal:'+(portalState.user?'in':'out'):page,id:page==='portal'?lookup:id,signedIn:false});
 }
 function showDialog(title,html) {
@@ -421,6 +443,10 @@ document.addEventListener('click',async e=>{
     Object.assign(portalState,{user:null,cases:[],detail:null,error:''});lookup='';render();notify('Cerraste la sesión.');
   }
   if(action==='select-client-case'&&portalState.cases.some(c=>c.id===id)){lookup=id;portalState.detail=null;render();portalLoad(id);}
+  if(action==='client-message'){
+    const box=document.getElementById('portal-msg');
+    if(box){if(assistantPrefill&&!box.value)box.value=assistantPrefill;assistantOpen=false;renderAssistant();box.scrollIntoView({block:'center',behavior:'smooth'});box.focus({preventScroll:true});}
+  }
   if(action==='portal-doc'){
     const doc=portalState.detail?.docs.find(d=>d.id===id);
     if(doc)conectado.openDocument(doc,element.dataset.download==='1').catch(err=>notify(err.message));
@@ -434,6 +460,14 @@ document.addEventListener('submit',async e=>{
   if(form.id==='studio-contact-form'){
     form.reset();
     showDialog('Consulta de prueba',`<p>En la web real de tu estudio, esta consulta te llega por correo o WhatsApp. En esta demo no se envía ni se guarda.</p><div class="form-actions">${button('Entendido','close','','dark')}</div>`);
+    return;
+  }
+  if(form.id==='client-message-form'){
+    const text=String(data.text||'').trim(), button=form.querySelector('button');
+    if(!text){notify('Escribí tu mensaje.');return;}
+    button.disabled=true;button.textContent='Enviando…';
+    try { await conectado.sendMessage(form.dataset.id,text); assistantPrefill=''; await portalLoad(form.dataset.id); notify('Mensaje enviado. Te responden por acá.'); document.querySelector('.portal-chat-log')?.lastElementChild?.scrollIntoView({block:'nearest'}); }
+    catch(err) { button.disabled=false;button.textContent='Enviar';notify(err.message); }
     return;
   }
   if(form.id==='client-login'){portalLogin(String(data.username||'').trim(),String(data.password||''));return;}

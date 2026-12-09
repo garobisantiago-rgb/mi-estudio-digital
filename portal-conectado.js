@@ -39,17 +39,25 @@ export async function logout() { try { await call('POST', '/portal/logout'); } c
 export async function changePassword(current, next) { keep((await call('POST', '/portal/password', { current, next })).token); }
 
 // Expedientes del cliente, con los nombres de campo que usa la web.
-const shape = (k, acts = [], docs = []) => ({
+const shape = (k, acts = [], docs = [], msgs = []) => ({
   id: k.id, title: k.title, status: k.status, area: k.area || '', court: k.court || '', fileNumber: k.file_number || '',
   department: k.department || '', responsible: k.responsible || '', progress: Number(k.progress) || 0, nextStep: k.next_step || '',
   updatedAt: k.last_update || acts[0]?.at || String(k.updated_at || '').slice(0, 10),
   notes: acts.map(a => ({ id: a.id, at: a.at, kind: a.kind, title: a.title, body: a.body, shared: true })),
-  docs: docs.map(d => ({ id: d.id, at: d.at, name: d.name, fileName: d.file_name, mime: d.mime, size: d.size, shared: true }))
+  docs: docs.map(d => ({ id: d.id, at: d.at, name: d.name, fileName: d.file_name, mime: d.mime, size: d.size, shared: true })),
+  // Mensajes con el abogado. at: fecha y hora en UTC («AAAA-MM-DD HH:MM:SS»).
+  messages: msgs.map(m => ({ id: m.id, fromClient: m.sender === 'client', author: m.author_name, text: m.body, at: m.created_at, read: Boolean(m.read_at) })),
+  unread: Number(k.unread) || 0
 });
 export async function cases() { return (await call('GET', '/portal/cases')).cases.map(k => shape(k)); }
 export async function caseDetail(id) {
   const data = await call('GET', '/portal/cases/' + encodeURIComponent(id));
-  return shape(data.case, data.actuaciones, data.documents);
+  return shape(data.case, data.actuaciones, data.documents, data.messages);
+}
+
+// El cliente le escribe a su abogado. Le llega en la app, en el expediente.
+export async function sendMessage(caseId, text) {
+  await call('POST', '/portal/cases/' + encodeURIComponent(caseId) + '/messages', { body: text });
 }
 
 // Abre o descarga un documento compartido. La ventana se abre antes de esperar la descarga,
